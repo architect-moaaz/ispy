@@ -12,7 +12,7 @@ import { C, F } from "../theme";
 import { Button } from "../ui";
 import type { Fix } from "../location";
 import { fmtM, guide, type WalkingRoute } from "../route";
-import { buildOf, type Build, type OperativeId } from "../prefs";
+import { buildOf, type Build, type LookId } from "../prefs";
 import type { MotionTracker } from "../motion";
 
 const NATIVE_GL_ERROR_FILE = `${FileSystem.documentDirectory ?? ""}exgl-error.txt`;
@@ -39,7 +39,7 @@ const ROAD_WIDTH: Record<string, number> = { motorway: 12, trunk: 11, primary: 9
 
 export function Street({ fix, course, heading, route, target, beacons, scene, factionColor, territoryColor = null, operative, motion, onMap, onAR }: {
   fix: Fix; course: number | null; heading: number | null; route: WalkingRoute | null; target: (LL & { name: string; radiusM: number }) | null;
-  beacons: Beacon[]; scene: Scene | null; factionColor: string; territoryColor?: string | null; operative: OperativeId; motion?: MotionTracker; onMap: () => void; onAR: () => void;
+  beacons: Beacon[]; scene: Scene | null; factionColor: string; territoryColor?: string | null; operative: LookId; motion?: MotionTracker; onMap: () => void; onAR: () => void;
 }) {
   // Everything three.js lives in refs: the render loop reads the latest props without re-creating the scene.
   const world = useRef<{ gl: ExpoWebGLRenderingContext; renderer: THREE.WebGLRenderer; scene: THREE.Scene; camera: THREE.PerspectiveCamera; origin: LL; city: THREE.Group; live: THREE.Group; avatar: Avatar; raf: number } | null>(null);
@@ -153,8 +153,8 @@ export function Street({ fix, course, heading, route, target, beacons, scene, fa
     const avatar = makeAvatar(latest.current.factionColor); sc.add(avatar.group);
     // The chosen operative: a rigged Meshy body with its own clips, or, if that cannot be loaded,
     // the Quaternius body of the same build dressed and driven on its bones.
-    let dressed: OperativeId | null = null;
-    const dress = (id: OperativeId) => void loadRigged(id).then(async (rig) => {
+    let dressed: LookId | null = null;
+    const dress = (id: LookId) => void loadRigged(id).then(async (rig) => {
       const W = world.current; if (!W || latest.current.operative !== id) return;
       if (rig) { dressed = id; W.avatar.dispose?.(); W.avatar = wearRigged(W.avatar, rig, latest.current.factionColor, buildOf(id)); console.log("[street] operative ready", id); return; }
       const model = await loadOperative(buildOf(id));
@@ -416,7 +416,9 @@ async function readAssetBuffer(mod: any): Promise<ArrayBuffer> {
  * arrive dressed, so nothing is grown on them here; they are scaled to the build's height, stood on
  * the pavement, and their clips are blended by walking speed.
  */
-const RIGGED: Record<OperativeId, any> = {
+const RIGGED: Record<LookId, any> = {
+  vf1: require("../../assets/art/operatives/vf1.glb"), vf2: require("../../assets/art/operatives/vf2.glb"), vf4: require("../../assets/art/operatives/vf4.glb"),
+  vm1: require("../../assets/art/operatives/vm1.glb"), vm2: require("../../assets/art/operatives/vm2.glb"), vm4: require("../../assets/art/operatives/vm4.glb"), vm5: require("../../assets/art/operatives/vm5.glb"),
   f1: require("../../assets/art/operatives/f1.glb"), f2: require("../../assets/art/operatives/f2.glb"), f3: require("../../assets/art/operatives/f3.glb"),
   f4: require("../../assets/art/operatives/f4.glb"), f5: require("../../assets/art/operatives/f5.glb"),
   m1: require("../../assets/art/operatives/m1.glb"), m2: require("../../assets/art/operatives/m2.glb"), m3: require("../../assets/art/operatives/m3.glb"),
@@ -424,7 +426,14 @@ const RIGGED: Record<OperativeId, any> = {
 };
 // Their maps travel beside the mesh rather than inside it: GLTFLoader turns embedded images into Blobs,
 // which React Native cannot make from an ArrayBuffer, while expo-asset uploads a JPEG straight to the GPU.
-const MAPS: Record<OperativeId, { color: any; normal: any; mr: any }> = {
+const MAPS: Record<LookId, { color: any; normal: any; mr: any }> = {
+  vf1: { color: require("../../assets/art/operatives/vf1-color.jpg"), normal: require("../../assets/art/operatives/vf1-normal.jpg"), mr: require("../../assets/art/operatives/vf1-mr.jpg") },
+  vf2: { color: require("../../assets/art/operatives/vf2-color.jpg"), normal: require("../../assets/art/operatives/vf2-normal.jpg"), mr: require("../../assets/art/operatives/vf2-mr.jpg") },
+  vf4: { color: require("../../assets/art/operatives/vf4-color.jpg"), normal: require("../../assets/art/operatives/vf4-normal.jpg"), mr: require("../../assets/art/operatives/vf4-mr.jpg") },
+  vm1: { color: require("../../assets/art/operatives/vm1-color.jpg"), normal: require("../../assets/art/operatives/vm1-normal.jpg"), mr: require("../../assets/art/operatives/vm1-mr.jpg") },
+  vm2: { color: require("../../assets/art/operatives/vm2-color.jpg"), normal: require("../../assets/art/operatives/vm2-normal.jpg"), mr: require("../../assets/art/operatives/vm2-mr.jpg") },
+  vm4: { color: require("../../assets/art/operatives/vm4-color.jpg"), normal: require("../../assets/art/operatives/vm4-normal.jpg"), mr: require("../../assets/art/operatives/vm4-mr.jpg") },
+  vm5: { color: require("../../assets/art/operatives/vm5-color.jpg"), normal: require("../../assets/art/operatives/vm5-normal.jpg"), mr: require("../../assets/art/operatives/vm5-mr.jpg") },
   f1: { color: require("../../assets/art/operatives/f1-color.jpg"), normal: require("../../assets/art/operatives/f1-normal.jpg"), mr: require("../../assets/art/operatives/f1-mr.jpg") },
   f2: { color: require("../../assets/art/operatives/f2-color.jpg"), normal: require("../../assets/art/operatives/f2-normal.jpg"), mr: require("../../assets/art/operatives/f2-mr.jpg") },
   f3: { color: require("../../assets/art/operatives/f3-color.jpg"), normal: require("../../assets/art/operatives/f3-normal.jpg"), mr: require("../../assets/art/operatives/f3-mr.jpg") },
@@ -438,8 +447,8 @@ const MAPS: Record<OperativeId, { color: any; normal: any; mr: any }> = {
 };
 const HEIGHT: Record<Build, number> = { m: 1.8, f: 1.7 };
 interface Rigged { scene: THREE.Group; clips: THREE.AnimationClip[] }
-const riggedLoading: Partial<Record<OperativeId, Promise<Rigged | null>>> = {};
-function loadRigged(id: OperativeId): Promise<Rigged | null> {
+const riggedLoading: Partial<Record<LookId, Promise<Rigged | null>>> = {};
+function loadRigged(id: LookId): Promise<Rigged | null> {
   if (!riggedLoading[id]) riggedLoading[id] = (async () => {
     try {
       const [buf, color, normal, mr] = await Promise.all([readAssetBuffer(RIGGED[id]), loadPhoto(MAPS[id].color), loadPhoto(MAPS[id].normal), loadPhoto(MAPS[id].mr)]);

@@ -3,8 +3,8 @@ import { Image, Text, View } from "react-native";
 import type { Faction, Identity, Player, SkillKey, TitleEntry, ToolkitResponse } from "@ispy/shared";
 import { available, signInWith, type Provider } from "../auth";
 import { api, setToken } from "../api";
-import { getOperative, loadOperative, setOperative, type OperativeId } from "../prefs";
-import { OperativePicker } from "../operatives";
+import { getOperative, getOutfit, loadOperative, loadOutfit, setOperative, setOutfit, type OperativeId, type Outfit } from "../prefs";
+import { OperativePicker, WardrobeToggle } from "../operatives";
 import { ART } from "../art";
 import { C, F, factionColor } from "../theme";
 import { Body, Button, Kicker, Label, Meter, Panel, Screen, Surface, Typed } from "../ui";
@@ -27,6 +27,8 @@ export function Profile({ player, faction, onSignOut }: { player: Player; factio
   const color = factionColor(player.factionId);
   const [operative, setOperativeState] = useState<OperativeId>(getOperative());
   useEffect(() => { loadOperative().then(setOperativeState); }, []);
+  const [outfit, setOutfitState] = useState<Outfit>(getOutfit());
+  useEffect(() => { loadOutfit().then(setOutfitState); }, []);
 
   return (
     <Screen>
@@ -97,6 +99,7 @@ export function Profile({ player, faction, onSignOut }: { player: Player; factio
       <Surface pad={14} style={{ marginTop: 10 }}>
         <Label>Operative · 3D street</Label>
         <View style={{ marginTop: 6 }}><OperativePicker value={operative} onChange={(id) => { setOperativeState(id); void setOperative(id); }} accent={color} /></View>
+        <WardrobeToggle operative={operative} value={outfit} onChange={(o) => { setOutfitState(o); void setOutfit(o); }} accent={color} />
       </Surface>
       <LinkedAccounts />
       <Button title="Sign out" kind="ghost" onPress={async () => { await setToken(null); onSignOut(); }} />

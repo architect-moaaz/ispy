@@ -11,7 +11,18 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 export type Build = "m" | "f";
 export type OperativeId = "m1" | "m2" | "m3" | "m4" | "m5" | "f1" | "f2" | "f3" | "f4" | "f5";
 export const OPERATIVE_IDS: OperativeId[] = ["f1", "f2", "f3", "f4", "f5", "m1", "m2", "m3", "m4", "m5"];
-export function buildOf(id: OperativeId): Build { return id[0] as Build; }
+/**
+ * The wardrobe: each operative has their agency gear, and some have a Vice City off-duty look under
+ * `assets/art/operatives/v<id>.glb` (same person, different clothes). A look is what the street loads.
+ */
+export type Outfit = "gear" | "vice";
+export type ViceId = "vm1" | "vm2" | "vm4" | "vm5" | "vf1" | "vf2" | "vf4";
+export type LookId = OperativeId | ViceId;
+export const VICE_IDS: ViceId[] = ["vf1", "vf2", "vf4", "vm1", "vm2", "vm4", "vm5"];
+export const hasVice = (id: OperativeId) => (VICE_IDS as string[]).includes(`v${id}`);
+export const lookFor = (id: OperativeId, outfit: Outfit): LookId => (outfit === "vice" && hasVice(id) ? (`v${id}` as ViceId) : id);
+export const baseOf = (look: LookId): OperativeId => look.replace(/^v/, "") as OperativeId;
+export function buildOf(id: LookId): Build { return baseOf(id)[0] as Build; }
 export function isOperativeId(v: unknown): v is OperativeId { return typeof v === "string" && (OPERATIVE_IDS as string[]).includes(v); }
 
 const KEY = "ispy.operative";
@@ -37,3 +48,21 @@ export async function setOperative(id: OperativeId) {
   try { await AsyncStorage.setItem(KEY, id); } catch { /* memory only */ }
 }
 export function onOperative(l: (id: OperativeId) => void) { listeners.add(l); return () => { listeners.delete(l); }; }
+
+const OUTFIT_KEY = "ispy.outfit";
+let outfit: Outfit = "gear";
+let outfitLoaded = false;
+const outfitListeners = new Set<(o: Outfit) => void>();
+export async function loadOutfit(): Promise<Outfit> {
+  if (outfitLoaded) return outfit;
+  try { const v = await AsyncStorage.getItem(OUTFIT_KEY); if (v === "vice" || v === "gear") outfit = v; } catch { /* default */ }
+  outfitLoaded = true;
+  return outfit;
+}
+export function getOutfit(): Outfit { return outfit; }
+export async function setOutfit(o: Outfit) {
+  outfit = o; outfitLoaded = true;
+  outfitListeners.forEach((l) => l(o));
+  try { await AsyncStorage.setItem(OUTFIT_KEY, o); } catch { /* memory only */ }
+}
+export function onOutfit(l: (o: Outfit) => void) { outfitListeners.add(l); return () => { outfitListeners.delete(l); }; }

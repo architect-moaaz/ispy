@@ -1,7 +1,7 @@
 import React from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { C, F } from "./theme";
-import { OPERATIVE_IDS, type OperativeId } from "./prefs";
+import { OPERATIVE_IDS, hasVice, type OperativeId, type Outfit, type ViceId } from "./prefs";
 
 /**
  * The ten operatives you can be in the 3D street: Meshy-generated bodies from the concept sheets
@@ -21,6 +21,15 @@ export const OPERATIVES: Record<OperativeId, { name: string; blurb: string }> = 
   m5: { name: "Ashford", blurb: "Veteran, open leather trench" },
 };
 
+/** The Vice City off-duty looks: the same seven people out of uniform. */
+export const VICE_LOOKS: Record<ViceId, string> = {
+  vf1: "Crop top, tropical shirt", vf2: "Pink blazer", vf4: "Studded leather, red dress",
+  vm1: "Tropical linen", vm2: "Jersey, bucket hat", vm4: "Leather biker", vm5: "Satin bomber",
+};
+export const VICE_THUMBS: Record<ViceId, any> = {
+  vf1: require("../assets/art/operatives/vf1.jpg"), vf2: require("../assets/art/operatives/vf2.jpg"), vf4: require("../assets/art/operatives/vf4.jpg"),
+  vm1: require("../assets/art/operatives/vm1.jpg"), vm2: require("../assets/art/operatives/vm2.jpg"), vm4: require("../assets/art/operatives/vm4.jpg"), vm5: require("../assets/art/operatives/vm5.jpg"),
+};
 export const THUMBS: Record<OperativeId, any> = {
   f1: require("../assets/art/operatives/f1.jpg"), f2: require("../assets/art/operatives/f2.jpg"), f3: require("../assets/art/operatives/f3.jpg"),
   f4: require("../assets/art/operatives/f4.jpg"), f5: require("../assets/art/operatives/f5.jpg"),
@@ -53,7 +62,36 @@ export function OperativePicker({ value, onChange, disabled, accent = C.cyan }: 
   );
 }
 
+/** Agency gear or Vice off-duty for the chosen operative; the off-duty cell is greyed when that operative has no Vice look yet. */
+export function WardrobeToggle({ operative, value, onChange, disabled, accent = C.cyan }: { operative: OperativeId; value: Outfit; onChange: (o: Outfit) => void; disabled?: boolean; accent?: string }) {
+  const vice = hasVice(operative);
+  const vid = `v${operative}` as ViceId;
+  const cells: { id: Outfit; label: string; sub: string; img: any; off: boolean }[] = [
+    { id: "gear", label: "AGENCY GEAR", sub: OPERATIVES[operative].blurb, img: THUMBS[operative], off: false },
+    { id: "vice", label: "VICE · OFF DUTY", sub: vice ? VICE_LOOKS[vid] : "No off-duty look yet", img: vice ? VICE_THUMBS[vid] : THUMBS[operative], off: !vice },
+  ];
+  return (
+    <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
+      {cells.map((c) => {
+        const on = c.id === value && !c.off;
+        return (
+          <Pressable key={c.id} onPress={() => !c.off && onChange(c.id)} disabled={disabled || c.off} accessibilityRole="button" accessibilityLabel={c.label} accessibilityState={{ selected: on, disabled: c.off }}
+            style={({ pressed }) => [s.ward, { borderColor: on ? accent : C.hair, opacity: c.off ? 0.35 : disabled ? 0.5 : pressed ? 0.8 : on ? 1 : 0.72 }]}>
+            <Image source={c.img} style={s.wardImg} />
+            <View style={{ flex: 1 }}>
+              <Text style={[s.name, { color: on ? accent : C.dim, fontSize: 11 }]}>{c.label}</Text>
+              <Text style={s.blurb} numberOfLines={2}>{c.sub}</Text>
+            </View>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
+  ward: { flex: 1, flexDirection: "row", gap: 8, alignItems: "center", borderRadius: 8, borderWidth: 1.5, padding: 6, backgroundColor: "rgba(0,0,0,0.35)" },
+  wardImg: { width: 36, height: 45, borderRadius: 4 },
   cell: { width: 64, height: 80, borderRadius: 8, borderWidth: 1.5, overflow: "hidden", backgroundColor: "#000" },
   img: { width: "100%", height: "100%" },
   tick: { position: "absolute", left: 0, right: 0, bottom: 0, height: 3 },

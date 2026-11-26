@@ -9,8 +9,8 @@ import { Button, Input, Typed } from "../ui";
 import { FactionEmblem } from "../graphics";
 import { ART } from "../art";
 import type { Player } from "@ispy/shared";
-import { getOperative, loadOperative, setOperative, type OperativeId } from "../prefs";
-import { OperativePicker } from "../operatives";
+import { getOperative, getOutfit, loadOperative, loadOutfit, setOperative, setOutfit, type OperativeId, type Outfit } from "../prefs";
+import { OperativePicker, WardrobeToggle } from "../operatives";
 
 /**
  * Clearance, step one. The story's last frame (the three on the rooftop) keeps drifting behind
@@ -31,6 +31,9 @@ export function Welcome({ onRegistered, providers }: { onRegistered: (p: Player)
   const [operative, setOperativeState] = useState<OperativeId>(getOperative());
   useEffect(() => { loadOperative().then(setOperativeState); }, []);
   const pickOperative = (id: OperativeId) => { setOperativeState(id); void setOperative(id); };
+  const [outfit, setOutfitState] = useState<Outfit>(getOutfit());
+  useEffect(() => { loadOutfit().then(setOutfitState); }, []);
+  const pickOutfit = (o: Outfit) => { setOutfitState(o); void setOutfit(o); };
   const { width, height } = Dimensions.get("window");
   const drift = useRef(new Animated.Value(0)).current;
   const rise = useRef(new Animated.Value(0)).current;
@@ -114,6 +117,8 @@ export function Welcome({ onRegistered, providers }: { onRegistered: (p: Player)
             <Text style={s.cardSub}>EARTH 686 · SECTOR UNASSIGNED · RANK NONE</Text>
             <Text style={[s.cardEyebrow, { marginTop: 12 }]}>FIELD BODY · THE ONE THEY WILL SEE ON THE STREET</Text>
             <View style={{ marginTop: 8 }}><OperativePicker value={operative} onChange={pickOperative} disabled={sending} /></View>
+            <Text style={[s.cardEyebrow, { marginTop: 12 }]}>WARDROBE · WHAT THEY WEAR ON THE STREET</Text>
+            <WardrobeToggle operative={operative} value={outfit} onChange={pickOutfit} disabled={sending} />
             <Input value={codename} onChangeText={(t) => { setCodename(t); setErr(null); }} placeholder="Type your codename" autoCapitalize="characters" autoCorrect={false} onSubmitEditing={go} editable={!sending} style={{ fontSize: 18, marginTop: 12, marginBottom: 0 }} />
             {err && <Typed style={{ color: C.red, marginTop: 6, marginBottom: 0 }}>{err}</Typed>}
           </View>

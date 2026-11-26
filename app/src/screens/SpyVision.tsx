@@ -12,7 +12,7 @@ import { Projector, SatMap } from "../SatMap";
 import { walkingRoute, fmtWalk, guide, type WalkingRoute } from "../route";
 import { Guide } from "./Guide";
 import { Street, type Beacon, type Scene } from "./Street";
-import { getOperative, loadOperative, onOperative, type OperativeId } from "../prefs";
+import { getOperative, getOutfit, loadOperative, loadOutfit, lookFor, onOperative, onOutfit, type OperativeId, type Outfit } from "../prefs";
 import { createMotionTracker } from "../motion";
 import { ARGuide } from "./ARGuide";
 import { ErrorBoundary } from "../ErrorBoundary";
@@ -137,6 +137,8 @@ export function SpyVision({ presence, devSim, onHQ, onBoard, onOffDuty, codename
   const [view, setView] = useState<"map" | "3d" | "ar">("map");
   const [operative, setOperativeState] = useState<OperativeId>(getOperative());
   useEffect(() => { loadOperative().then(setOperativeState); return onOperative(setOperativeState); }, []);
+  const [outfit, setOutfitState] = useState<Outfit>(getOutfit());
+  useEffect(() => { loadOutfit().then(setOutfitState); return onOutfit(setOutfitState); }, []);
   const [scene3d, setScene3d] = useState<Scene | null>(null);
   const [heading, setHeading] = useState<number | null>(null);
   // Off the map, the compass and the phone's motion sensors run: the street and the AR guide read both.
@@ -243,7 +245,7 @@ export function SpyVision({ presence, devSim, onHQ, onBoard, onOffDuty, codename
   ] : [];
   const target3d = target ? { ...target, name: nav ? nav.targetName : selPoint?.name ?? "the site", radiusM: nav?.approachRadiusM ?? 40 } : null;
   if (view === "3d" && fix && !ar) {
-    return <ErrorBoundary where="3D street" onBack={() => setView("map")}><Street fix={fix} course={course} heading={heading} route={route} target={target3d} beacons={beacons} scene={scene3d} factionColor={factionColor(factionId)} territoryColor={ownerColor} operative={operative} motion={motion} onMap={() => setView("map")} onAR={() => setView("ar")} /></ErrorBoundary>;
+    return <ErrorBoundary where="3D street" onBack={() => setView("map")}><Street fix={fix} course={course} heading={heading} route={route} target={target3d} beacons={beacons} scene={scene3d} factionColor={factionColor(factionId)} territoryColor={ownerColor} operative={lookFor(operative, outfit)} motion={motion} onMap={() => setView("map")} onAR={() => setView("ar")} /></ErrorBoundary>;
   }
   if (view === "ar" && fix && !ar) {
     return <ErrorBoundary where="AR guide" onBack={() => setView("map")}><ARGuide fix={fix} heading={heading ?? course} route={route} target={target3d} beacons={beacons} onMap={() => setView("map")} on3D={() => setView("3d")} /></ErrorBoundary>;
