@@ -19,3 +19,18 @@ Ten textured A-pose operatives generated on meshy.ai (Meshy 7.1, Ultra 2K, 2K te
 These are source assets: 0.7–1.0M triangles each, 27–66 MB, unrigged. They are NOT bundled in the app and
 are git-ignored. Before use in the street view each needs a low-poly remesh and auto-rig (Meshy Animate tab),
 then the operative loader has to be adapted from the Quaternius skeleton to Meshy's.
+
+## Wardrobe sets (concept sheets only, 2026-11-26)
+
+Two further sets of A-pose concept sheets in the same studio lighting, not yet run through Meshy
+(account was at 239 credits; Standard + texture + A-pose costs 30 per model):
+
+- `civilian/` — operatives dressed as ordinary people: cm1 commuter hoodie, cm2 office lanyard,
+  cm3 kurta, cm4 delivery rider, cm5 retiree cardigan; cf1 jogger, cf2 blazer businesswoman,
+  cf3 salwar kameez, cf4 student denim + backpack, cf5 camel trench coat.
+- `vice/` — Vice City streetwear: vm1 tropical shirt + linen, vm2 jersey + bucket hat, vm3 pink
+  linen blazer, vm4 leather biker + neon tee, vm5 satin bomber + track pants; vf1 crop top + denim
+  shorts + tropical shirt, vf2 hot pink satin blazer, vf3 neon racing jacket + cycling shorts,
+  vf4 studded leather + red mini dress, vf5 velour tracksuit.
+
+Each folder has a `contact-sheet.jpg`.
