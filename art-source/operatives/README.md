@@ -34,3 +34,10 @@ Two further sets of A-pose concept sheets in the same studio lighting, not yet r
   vf4 studded leather + red mini dress, vf5 velour tracksuit.
 
 Each folder has a `contact-sheet.jpg`.
+
+### Vice set: seven generated (2026-11-26, Standard resolution, 2K textures, A-pose, unrigged)
+
+`vice/vm1-tropical-linen.glb`, `vm2-jersey-bucket-hat.glb`, `vm4-leather-biker.glb`, `vm5-satin-bomber.glb`,
+`vf1-croptop-tropical.glb`, `vf2-pink-blazer.glb`, `vf4-studded-leather-red-dress.glb`.
+Still to generate when credits allow: vm3 pink linen blazer, vf3 neon racing jacket, vf5 velour tracksuit,
+and the whole civilian set. Account balance after this run: 29 credits.
