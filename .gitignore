@@ -7,3 +7,4 @@ dist
 
 # Meshy source models (large, unrigged); see art-source/operatives/README.md
 art-source/operatives/*.glb
+art-source/operatives/*/*.glb

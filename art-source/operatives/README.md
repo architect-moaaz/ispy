@@ -50,6 +50,13 @@ straight into Meshy image-to-3D. Prompts and direction in `heat/PROMPTS.md`; gen
 `generate_image` (gpt-image-2.5-flare, 960×1280) in the Figma file "iSpy · Heat operatives concepts";
 `<id>.jpg` are the 240×300 picker thumbnails, `contact-sheet.jpg` the overview.
 
-3D not yet generated: Meshy balance is 29 credits and each Standard model costs 30 (Ultra 2K 35), so the
-full set needs roughly 300–350 credits after a top-up. Pipeline once credits exist: image-to-3D →
-Remesh 20k triangles → Rig humanoid (1.8 m / 1.7 m) → download rigged GLB → `process.mjs` → app id `h<id>`.
+### hf1 generated on Meshy 6 Lite (2026-11-30)
+
+The balance was 29 and every Meshy 6/7.1/7.5 run costs 30 (Standard) or 35 (Ultra 2K), so hf1 went through
+the only route that fit: **Meshy 6 Lite image-to-3D (10 credits, untextured) + Texture from the same image
+with PBR maps (10 credits)**, then the free Remesh (20 000 triangles) and humanoid Rig at 1.7 m. The result is
+close to the Standard-tier Vice models: 70k faces before remesh, clean dress and hair, standard Mixamo joints.
+Source `heat/hf1-rigged.glb` (git-ignored), app files `app/assets/art/operatives/hf1.glb` + `-color/-normal/-mr.jpg`
+(1.23 MB + ~350 KB). Balance after: 9 credits.
+
+Remaining nine (hf2–hf5, hm1–hm5): 20 credits each on the Lite route, or 30 each on Standard.

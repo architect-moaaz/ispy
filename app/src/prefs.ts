@@ -12,16 +12,23 @@ export type Build = "m" | "f";
 export type OperativeId = "m1" | "m2" | "m3" | "m4" | "m5" | "f1" | "f2" | "f3" | "f4" | "f5";
 export const OPERATIVE_IDS: OperativeId[] = ["f1", "f2", "f3", "f4", "f5", "m1", "m2", "m3", "m4", "m5"];
 /**
- * The wardrobe: each operative has their agency gear, and some have a Vice City off-duty look under
- * `assets/art/operatives/v<id>.glb` (same person, different clothes). A look is what the street loads.
+ * The wardrobe: each operative has their agency gear and, for some, an off-duty look (same person,
+ * different clothes). Two off-duty sets exist: the Heat night-out looks under `h<id>.glb`, which win
+ * when present, and the older Vice City streetwear under `v<id>.glb`. A look is what the street loads.
+ * The stored outfit value stays "vice" for the off-duty slot so earlier installs keep their choice.
  */
 export type Outfit = "gear" | "vice";
 export type ViceId = "vm1" | "vm2" | "vm4" | "vm5" | "vf1" | "vf2" | "vf4";
-export type LookId = OperativeId | ViceId;
+export type HeatId = "hf1";
+export type LookId = OperativeId | ViceId | HeatId;
 export const VICE_IDS: ViceId[] = ["vf1", "vf2", "vf4", "vm1", "vm2", "vm4", "vm5"];
-export const hasVice = (id: OperativeId) => (VICE_IDS as string[]).includes(`v${id}`);
-export const lookFor = (id: OperativeId, outfit: Outfit): LookId => (outfit === "vice" && hasVice(id) ? (`v${id}` as ViceId) : id);
-export const baseOf = (look: LookId): OperativeId => look.replace(/^v/, "") as OperativeId;
+export const HEAT_IDS: HeatId[] = ["hf1"];
+/** The off-duty look for an operative, Heat before Vice, or null when neither has been made yet. */
+export const offDutyLook = (id: OperativeId): ViceId | HeatId | null =>
+  (HEAT_IDS as string[]).includes(`h${id}`) ? (`h${id}` as HeatId) : (VICE_IDS as string[]).includes(`v${id}`) ? (`v${id}` as ViceId) : null;
+export const hasVice = (id: OperativeId) => offDutyLook(id) !== null;
+export const lookFor = (id: OperativeId, outfit: Outfit): LookId => (outfit === "vice" ? offDutyLook(id) ?? id : id);
+export const baseOf = (look: LookId): OperativeId => look.replace(/^[vh]/, "") as OperativeId;
 export function buildOf(id: LookId): Build { return baseOf(id)[0] as Build; }
 export function isOperativeId(v: unknown): v is OperativeId { return typeof v === "string" && (OPERATIVE_IDS as string[]).includes(v); }
 

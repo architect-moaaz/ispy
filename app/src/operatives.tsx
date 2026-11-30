@@ -1,7 +1,7 @@
 import React from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { C, F } from "./theme";
-import { OPERATIVE_IDS, hasVice, type OperativeId, type Outfit, type ViceId } from "./prefs";
+import { OPERATIVE_IDS, offDutyLook, type HeatId, type OperativeId, type Outfit, type ViceId } from "./prefs";
 
 /**
  * The ten operatives you can be in the 3D street: Meshy-generated bodies from the concept sheets
@@ -30,6 +30,11 @@ export const VICE_THUMBS: Record<ViceId, any> = {
   vf1: require("../assets/art/operatives/vf1.jpg"), vf2: require("../assets/art/operatives/vf2.jpg"), vf4: require("../assets/art/operatives/vf4.jpg"),
   vm1: require("../assets/art/operatives/vm1.jpg"), vm2: require("../assets/art/operatives/vm2.jpg"), vm4: require("../assets/art/operatives/vm4.jpg"), vm5: require("../assets/art/operatives/vm5.jpg"),
 };
+/** The Heat looks: the same people dressed for a neon night out. Replaces Vice as each one is made. */
+export const HEAT_LOOKS: Record<HeatId, string> = { hf1: "Black satin slip dress" };
+export const HEAT_THUMBS: Record<HeatId, any> = { hf1: require("../assets/art/operatives/hf1.jpg") };
+const OFF_LOOKS: Record<ViceId | HeatId, string> = { ...VICE_LOOKS, ...HEAT_LOOKS };
+const OFF_THUMBS: Record<ViceId | HeatId, any> = { ...VICE_THUMBS, ...HEAT_THUMBS };
 export const THUMBS: Record<OperativeId, any> = {
   f1: require("../assets/art/operatives/f1.jpg"), f2: require("../assets/art/operatives/f2.jpg"), f3: require("../assets/art/operatives/f3.jpg"),
   f4: require("../assets/art/operatives/f4.jpg"), f5: require("../assets/art/operatives/f5.jpg"),
@@ -62,13 +67,12 @@ export function OperativePicker({ value, onChange, disabled, accent = C.cyan }: 
   );
 }
 
-/** Agency gear or Vice off-duty for the chosen operative; the off-duty cell is greyed when that operative has no Vice look yet. */
+/** Agency gear or off duty for the chosen operative; the off-duty cell is greyed when that operative has no such look yet. */
 export function WardrobeToggle({ operative, value, onChange, disabled, accent = C.cyan }: { operative: OperativeId; value: Outfit; onChange: (o: Outfit) => void; disabled?: boolean; accent?: string }) {
-  const vice = hasVice(operative);
-  const vid = `v${operative}` as ViceId;
+  const off = offDutyLook(operative);
   const cells: { id: Outfit; label: string; sub: string; img: any; off: boolean }[] = [
     { id: "gear", label: "AGENCY GEAR", sub: OPERATIVES[operative].blurb, img: THUMBS[operative], off: false },
-    { id: "vice", label: "VICE · OFF DUTY", sub: vice ? VICE_LOOKS[vid] : "No off-duty look yet", img: vice ? VICE_THUMBS[vid] : THUMBS[operative], off: !vice },
+    { id: "vice", label: off?.startsWith("h") ? "HEAT · OFF DUTY" : "VICE · OFF DUTY", sub: off ? OFF_LOOKS[off] : "No off-duty look yet", img: off ? OFF_THUMBS[off] : THUMBS[operative], off: !off },
   ];
   return (
     <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>

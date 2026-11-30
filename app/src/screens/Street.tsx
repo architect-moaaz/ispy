@@ -417,6 +417,7 @@ async function readAssetBuffer(mod: any): Promise<ArrayBuffer> {
  * the pavement, and their clips are blended by walking speed.
  */
 const RIGGED: Record<LookId, any> = {
+  hf1: require("../../assets/art/operatives/hf1.glb"),
   vf1: require("../../assets/art/operatives/vf1.glb"), vf2: require("../../assets/art/operatives/vf2.glb"), vf4: require("../../assets/art/operatives/vf4.glb"),
   vm1: require("../../assets/art/operatives/vm1.glb"), vm2: require("../../assets/art/operatives/vm2.glb"), vm4: require("../../assets/art/operatives/vm4.glb"), vm5: require("../../assets/art/operatives/vm5.glb"),
   f1: require("../../assets/art/operatives/f1.glb"), f2: require("../../assets/art/operatives/f2.glb"), f3: require("../../assets/art/operatives/f3.glb"),
@@ -427,6 +428,7 @@ const RIGGED: Record<LookId, any> = {
 // Their maps travel beside the mesh rather than inside it: GLTFLoader turns embedded images into Blobs,
 // which React Native cannot make from an ArrayBuffer, while expo-asset uploads a JPEG straight to the GPU.
 const MAPS: Record<LookId, { color: any; normal: any; mr: any }> = {
+  hf1: { color: require("../../assets/art/operatives/hf1-color.jpg"), normal: require("../../assets/art/operatives/hf1-normal.jpg"), mr: require("../../assets/art/operatives/hf1-mr.jpg") },
   vf1: { color: require("../../assets/art/operatives/vf1-color.jpg"), normal: require("../../assets/art/operatives/vf1-normal.jpg"), mr: require("../../assets/art/operatives/vf1-mr.jpg") },
   vf2: { color: require("../../assets/art/operatives/vf2-color.jpg"), normal: require("../../assets/art/operatives/vf2-normal.jpg"), mr: require("../../assets/art/operatives/vf2-mr.jpg") },
   vf4: { color: require("../../assets/art/operatives/vf4-color.jpg"), normal: require("../../assets/art/operatives/vf4-normal.jpg"), mr: require("../../assets/art/operatives/vf4-mr.jpg") },
