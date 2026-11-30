@@ -41,3 +41,15 @@ Each folder has a `contact-sheet.jpg`.
 `vf1-croptop-tropical.glb`, `vf2-pink-blazer.glb`, `vf4-studded-leather-red-dress.glb`.
 Still to generate when credits allow: vm3 pink linen blazer, vf3 neon racing jacket, vf5 velour tracksuit,
 and the whole civilian set. Account balance after this run: 29 credits.
+
+## Heat set (2026-11-30)
+
+Moaaz found the Vice set not hot enough, so `heat/` is the replacement off-duty wardrobe: ten glamorous
+night-out looks (hf1–hf5, hm1–hm5), same A-pose / studio / teal-magenta frame as the originals so they go
+straight into Meshy image-to-3D. Prompts and direction in `heat/PROMPTS.md`; generated with Figma
+`generate_image` (gpt-image-2.5-flare, 960×1280) in the Figma file "iSpy · Heat operatives concepts";
+`<id>.jpg` are the 240×300 picker thumbnails, `contact-sheet.jpg` the overview.
+
+3D not yet generated: Meshy balance is 29 credits and each Standard model costs 30 (Ultra 2K 35), so the
+full set needs roughly 300–350 credits after a top-up. Pipeline once credits exist: image-to-3D →
+Remesh 20k triangles → Rig humanoid (1.8 m / 1.7 m) → download rigged GLB → `process.mjs` → app id `h<id>`.
